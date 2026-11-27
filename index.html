@@ -1,41 +1,100 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tienda APK</title>
-<style>:root{--c:#22c55e}*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#0f172a;color:#e2e8f0}header{display:flex;justify-content:space-between;padding:14px 18px;background:#020617}main{max-width:560px;margin:auto;padding:18px}.card{background:#1e293b;border-radius:12px;padding:16px;margin:14px 0}input,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff}button{background:var(--c);color:#000;border:0;padding:11px 16px;border-radius:8px;font-weight:700;margin:4px 2px;cursor:pointer}button.s{background:#475569;color:#fff}h1{color:var(--c)}code{word-break:break-all;background:#0f172a;padding:3px 6px;border-radius:6px}.hide{display:none}</style></head><body>
-<header><b id=t>Tienda</b><span><span id=u></span> <button class=s id=out onclick="salir()">Salir</button></span></header>
-<main>
-<h1 id=h></h1><p id=d></p><p>Versión <b id=v></b> · Precio <b id=p></b> USDT</p>
-<div id=auth class=card><h3>Entrar / Crear cuenta</h3>
-<input id=un placeholder="Usuario"><input id=pw type=password placeholder="Contraseña (mín. 6)"><input id=ct placeholder="País" value="Cuba">
-<button onclick=reg()>Crear cuenta</button><button class=s onclick=login()>Entrar</button><p id=am></p></div>
-<div id=buy class="card hide"><h3>Comprar</h3><div id=bb><button onclick=order()>Pagar con USDT</button></div><p id=bm></p></div>
-<div id=adm class="card hide"><h3>Panel de administrador</h3>
-<input id=a_title placeholder="Nombre de la tienda"><input id=a_head placeholder="Título principal"><textarea id=a_desc rows=3 placeholder="Descripción"></textarea>
-<input id=a_price placeholder="Precio USDT"><input id=a_wallet placeholder="Wallet Trust Wallet (BEP20, 0x...)"><input id=a_ver placeholder="Versión"><input id=a_color placeholder="Color (#22c55e)">
-<button onclick=save()>Guardar página</button><hr><b>Subir APK</b><input id=apk type=file accept=".apk"><button onclick=up()>Subir</button><p id=ad></p></div>
+<style>
+:root{--c:#22c55e;--c2:color-mix(in srgb,var(--c) 65%,#000);--bg:#0b1020;--bg2:#141b36;--t:#e8ecf8;--m:#8b94b5}
+[data-th=ocean]{--c:#38bdf8;--bg:#06121f;--bg2:#0c2238}[data-th=sunset]{--c:#fb923c;--bg:#1a0f14;--bg2:#2a1620}
+[data-th=violet]{--c:#a78bfa;--bg:#0f0a1f;--bg2:#1a1236}[data-th=light]{--c:#16a34a;--bg:#e8edf5;--bg2:#fff;--t:#0f172a;--m:#64748b}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;color:var(--t);background:radial-gradient(circle at 20% -10%,color-mix(in srgb,var(--c) 22%,transparent),transparent 45%),var(--bg);min-height:100vh}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+#t{font-size:19px;color:var(--c);text-shadow:0 0 14px var(--c);cursor:pointer}main{max-width:720px;margin:auto;padding:16px}
+.b{background:linear-gradient(var(--c),var(--c2));color:#021;border:0;border-radius:12px;padding:12px 18px;font-weight:800;margin:4px 3px;cursor:pointer;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 40%,#000),0 0 22px color-mix(in srgb,var(--c) 65%,transparent);transition:.08s}
+.b:active{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 40%,#000),0 0 10px var(--c)}.b.sm{padding:7px 12px;font-size:14px;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 40%,#000),0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.b.g{background:linear-gradient(#64748b,#475569);color:#fff;box-shadow:0 5px 0 #1e293b}
+.card,.grid>div{background:var(--bg2);border:1px solid color-mix(in srgb,var(--c) 25%,transparent);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 0 24px color-mix(in srgb,var(--c) 10%,transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.grid>div{margin:0;text-align:center;cursor:pointer}.grid>div:active{transform:scale(.97)}
+.ic{font-size:44px}.big{font-size:70px;text-align:center}h1{color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}.m{color:var(--m)}
+input,textarea,select{width:100%;padding:11px;margin:5px 0;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);background:var(--bg);color:var(--t);font:inherit}
+code{display:block;word-break:break-all;background:var(--bg);padding:8px;border-radius:8px;margin:8px 0}.hide{display:none}.row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #fff2}
+</style></head><body>
+<header><b id=t onclick="location.hash='home'">Tienda</b><span><button class="b sm hide" id=nadm onclick="location.hash='admin'">⚙ Admin</button><button class="b sm" id=nlog onclick=navlog()>Entrar</button></span></header>
+<main><button class="b sm g hide" id=back onclick=goback()>← Volver</button>
+<section id=v-home><h1 id=h></h1><p id=d class=m></p><div id=grid class=grid></div></section>
+<section id=v-app class=hide><div class=card id=ad></div></section>
+<section id=v-login class=hide><div class=card><h3>Entrar / Crear cuenta</h3><input id=un placeholder="Usuario"><input id=pw type=password placeholder="Contraseña (mín. 6)"><input id=ct placeholder="País" value="Cuba">
+<button class=b onclick=reg()>Crear cuenta</button><button class="b g" onclick=login()>Entrar</button><p id=am></p></div></section>
+<section id=v-admin class=hide>
+<button class="b sm" onclick="tab('apps')">📱 Apps</button><button class="b sm" onclick="tab('look')">🎨 Apariencia</button><button class="b sm" onclick="tab('stats')">📊 Estadísticas</button>
+<div id=p-apps class=card><h3>Agregar / editar app</h3><input id=ap_name placeholder="Nombre"><input id=ap_icon placeholder="Emoji o ícono (📱)"><textarea id=ap_desc rows=3 placeholder="Descripción"></textarea><input id=ap_ver placeholder="Versión"><input id=ap_price placeholder="Precio USDT"><b>Archivo APK</b><input id=ap_file type=file accept=".apk"><button class=b onclick=saveApp()>Guardar app</button><p id=am2></p><div id=alist></div></div>
+<div id=p-look class="card hide"><h3>Apariencia</h3><select id=l_theme><option value=neon>Neón verde</option><option value=ocean>Océano</option><option value=sunset>Atardecer</option><option value=violet>Violeta</option><option value=light>Claro</option></select>
+<input id=l_title placeholder="Nombre de la tienda"><input id=l_head placeholder="Título principal"><textarea id=l_desc rows=2 placeholder="Descripción"></textarea><input id=l_wallet placeholder="Tu wallet (0x..., red BSC)"><input id=l_color placeholder="Color propio opcional (#ff0066)"><button class=b onclick=saveLook()>Guardar</button><p id=am3></p></div>
+<div id=p-stats class="card hide"><h3>Estadísticas</h3><div id=st>Cargando...</div></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const SB_URL="https://vrkzwyhchejpcjvzeloi.supabase.co",SB_KEY="sb_publishable_urg0YpNlqdgNr99EWUk8WQ_DcXkuYke";
-const sb=supabase.createClient(SB_URL,SB_KEY),$=i=>document.getElementById(i),em=n=>n.trim().toLowerCase()+"@usuarios.app";
-const K=["title","head","desc","price","wallet","ver","color"];let S={},me=null,tm=null;
-async function salir(){try{await Promise.race([sb.auth.signOut(),new Promise(r=>setTimeout(r,2000))])}catch(e){}Object.keys(localStorage).filter(k=>k.startsWith("sb-")).forEach(k=>localStorage.removeItem(k));location.reload()}
-const msg=(i,t)=>$(i).textContent=t;
+const sb=supabase.createClient("https://vrkzwyhchejpcjvzeloi.supabase.co","sb_publishable_urg0YpNlqdgNr99EWUk8WQ_DcXkuYke");
+const $=i=>document.getElementById(i),em=n=>n.trim().toLowerCase()+"@usuarios.app",msg=(i,t)=>{const e=$(i);if(e)e.textContent=t};
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x.startsWith("on")?e[x]=a[x]:x=="class"?e.className=a[x]:e.setAttribute(x,a[x]);e.append(...k);return e};
+let S={},A=[],me=null,adm=false,ready=false,tm=null,eid=null,online=0,owned=new Set(),stk=[];
+let vid;try{vid=localStorage.vid||(localStorage.vid=crypto.randomUUID())}catch(e){vid=String(Math.random())}
+async function salir(){try{await Promise.race([sb.auth.signOut(),new Promise(r=>setTimeout(r,2000))])}catch(e){}Object.keys(localStorage).filter(k=>k.startsWith("sb-")).forEach(k=>localStorage.removeItem(k));location.hash="home";location.reload()}
+function navlog(){me?salir():location.hash="login"}
+function goback(){stk.length>1?history.back():location.hash="home"}
 async function cfg(){try{const{data}=await sb.from("settings").select("data").eq("id",1).single();S=data?.data||{}}catch(e){}
-$("t").textContent=S.title||"Tienda";document.title=S.title||"Tienda";$("h").textContent=S.head||"Mi aplicación";$("d").textContent=S.desc||"";$("v").textContent=S.ver||"1.0";$("p").textContent=S.price||"?";
-document.documentElement.style.setProperty("--c",/^#[0-9a-f]{3,6}$/i.test(S.color)?S.color:"#22c55e");K.forEach(k=>$("a_"+k).value=S[k]||"")}
-async function reg(){const u=$("un").value,p=$("pw").value;if(u.length<3||p.length<6)return msg("am","Usuario mín. 3, contraseña mín. 6");
-const{error}=await sb.auth.signUp({email:em(u),password:p,options:{data:{username:u.trim(),country:$("ct").value}}});msg("am",error?error.message:"Cuenta creada")}
-async function login(){const{error}=await sb.auth.signInWithPassword({email:em($("un").value),password:$("pw").value});if(error)msg("am","Usuario o contraseña incorrectos")}
-async function ui(s){me=s?.user||null;$("auth").classList.toggle("hide",!!me);$("buy").classList.toggle("hide",!me);$("out").classList.toggle("hide",!me);$("adm").classList.add("hide");clearInterval(tm);
-if(!me){msg("u","");return}
-const{data:p}=await sb.from("profiles").select("username,is_admin").eq("id",me.id).single();msg("u",p?.username||"");if(p?.is_admin)$("adm").classList.remove("hide");check(true)}
-sb.auth.onAuthStateChange((_,s)=>{setTimeout(()=>ui(s),0)});
-async function call(a){const{data,error}=await sb.functions.invoke("verify",{body:{action:a}});if(error)throw error;return data}
-function paid(url){$("bb").innerHTML="";const a=document.createElement("a");a.href=url;a.textContent="⬇ Descargar APK";a.style.cssText="display:block;background:var(--c);color:#000;padding:12px;border-radius:8px;text-align:center;font-weight:700;text-decoration:none";$("bb").append(a);msg("bm","Pago confirmado. Descarga e instala (permite 'orígenes desconocidos').");clearInterval(tm)}
-function pend(o){$("bb").innerHTML="";const w=document.createElement("div");w.innerHTML="Envía EXACTAMENTE <b></b> USDT por red <b>BEP20 (BSC)</b> a:<br><code></code>";w.querySelectorAll("b")[0].textContent=o.amount;w.querySelector("code").textContent=o.wallet;$("bb").append(w);
-msg("bm","Esperando pago... se verifica solo cada 20 s. El monto exacto identifica tu pedido.");clearInterval(tm);tm=setInterval(()=>check(false),20000)}
-async function order(){try{const r=await call("create");r.url?paid(r.url):pend(r)}catch(e){msg("bm","Error: "+e.message)}}
-async function check(quiet){try{const r=await call("check");if(r.url)paid(r.url);else if(r.amount)pend(r)}catch(e){if(!quiet)msg("bm","Error: "+e.message)}}
-async function save(){const d={};K.forEach(k=>d[k]=$("a_"+k).value.trim());const{error}=await sb.from("settings").upsert({id:1,data:d});msg("ad",error?error.message:"Guardado");cfg()}
-async function up(){const f=$("apk").files[0];if(!f)return;msg("ad","Subiendo...");const{error}=await sb.storage.from("apk").upload("app.apk",f,{upsert:true,contentType:"application/vnd.android.package-archive"});msg("ad",error?error.message:"APK subida")}
-cfg();sb.auth.getSession().then(({data})=>ui(data.session));
+document.documentElement.dataset.th=S.theme||"neon";const r=document.documentElement.style;/^#[0-9a-f]{3,6}$/i.test(S.color||"")?r.setProperty("--c",S.color):r.removeProperty("--c");
+$("t").textContent=S.title||"Tienda";document.title=S.title||"Tienda";$("h").textContent=S.head||"Aplicaciones";$("d").textContent=S.desc||"";
+$("l_theme").value=S.theme||"neon";[["title","l_title"],["head","l_head"],["desc","l_desc"],["wallet","l_wallet"],["color","l_color"]].forEach(([k,i])=>$(i).value=S[k]||"")}
+async function loadApps(){const{data}=await sb.from("apps").select("*").order("created_at");A=data||[]}
+function grid(){const g=$("grid");g.replaceChildren();if(!A.length)g.append(el("p",{class:"m"},"Pronto habrá aplicaciones."));
+A.filter(a=>a.active).forEach(a=>g.append(el("div",{onclick:()=>location.hash="app-"+a.id},el("div",{class:"ic"},a.icon||"📱"),el("b",{},a.name),el("div",{class:"m"},"v"+a.version),el("div",{},owned.has(a.id)?"✅ Tuya":a.price+" USDT"))))}
+async function reg(){const u=$("un").value,p=$("pw").value;if(u.trim().length<3||p.length<6)return msg("am","Usuario mín. 3, contraseña mín. 6");
+const{error}=await sb.auth.signUp({email:em(u),password:p,options:{data:{username:u.trim(),country:$("ct").value}}});msg("am",error?error.message:"Cuenta creada. Ahora toca Entrar.")}
+async function login(){const{error}=await sb.auth.signInWithPassword({email:em($("un").value),password:$("pw").value});if(error)msg("am","Usuario o contraseña incorrectos");else location.hash="home"}
+async function ui(s){me=s?.user||null;adm=false;owned=new Set();
+if(me){const{data:p}=await sb.from("profiles").select("is_admin").eq("id",me.id).single();adm=!!p?.is_admin;
+const{data:o}=await sb.from("orders").select("app_id").eq("status","paid");(o||[]).forEach(x=>owned.add(x.app_id));if(adm)await loadApps()}
+$("nadm").classList.toggle("hide",!adm);$("nlog").textContent=me?"Salir":"Entrar"}
+function route(){if(!ready)return;let h=location.hash.slice(1)||"home",v="home",id=null;
+if(h.startsWith("app-")){v="app";id=h.slice(4)}else if(h=="login"||h=="admin")v=h;
+if(v=="admin"&&!adm)v=me?"home":"login";if(v=="login"&&me)v="home";
+const k=location.hash;if(stk[stk.length-2]===k)stk.pop();else if(stk[stk.length-1]!==k)stk.push(k);
+clearInterval(tm);["home","app","login","admin"].forEach(x=>$("v-"+x).classList.toggle("hide",x!=v));$("back").classList.toggle("hide",v=="home");
+if(v=="home")grid();if(v=="app")showApp(id);if(v=="admin")tab("apps");scrollTo(0,0);track(v)}
+async function call(a,id){const{data,error}=await sb.functions.invoke("verify",{body:{action:a,app_id:id}});if(error)throw error;return data}
+function showApp(id){const a=A.find(x=>x.id==id),b=$("ad");b.replaceChildren();if(!a||!a.active&&!adm){b.append(el("p",{},"App no encontrada"));return}
+b.append(el("div",{class:"big"},a.icon||"📱"),el("h2",{},a.name),el("p",{class:"m"},"Versión "+a.version),el("p",{},a.descr||""));
+if(!a.has_file)b.append(el("p",{class:"m"},"Próximamente"));
+else if(owned.has(a.id)||adm)b.append(el("button",{class:"b",onclick:()=>dl(a)},"⬇ Descargar APK"),el("p",{class:"m"},"Al instalar, permite 'orígenes desconocidos'."));
+else if(!me)b.append(el("p",{},"Precio: "+a.price+" USDT"),el("button",{class:"b",onclick:()=>location.hash="login"},"Entra para comprar"));
+else{b.append(el("p",{},"Precio: "+a.price+" USDT"),el("button",{class:"b",onclick:()=>buy(a)},"💳 Pagar con USDT"));ck(a,true)}
+b.append(el("p",{id:"msg",class:"m"}),el("div",{id:"pay"}))}
+function pend(a,o){const p=$("pay");if(!p)return;p.replaceChildren(el("p",{},"Envía EXACTAMENTE ",el("b",{},o.amount+" USDT")," por red BEP20 (BSC) a:"),el("code",{},o.wallet),el("button",{class:"b sm g",onclick:()=>navigator.clipboard&&navigator.clipboard.writeText(o.wallet)},"Copiar wallet"));
+msg("msg","Esperando pago... se verifica solo cada 20 s.");clearInterval(tm);tm=setInterval(()=>ck(a,false),20000)}
+async function ck(a,q){try{const r=await call("check",a.id);if(r.url){owned.add(a.id);clearInterval(tm);showApp(a.id);msg("msg","¡Pago confirmado!")}else if(r.amount)pend(a,r)}catch(e){if(!q)msg("msg","Error: "+e.message)}}
+async function buy(a){try{const r=await call("create",a.id);if(r.url){owned.add(a.id);showApp(a.id)}else pend(a,r)}catch(e){msg("msg","Error: "+e.message)}}
+async function dl(a){try{const r=await call("download",a.id);r.url?location.href=r.url:msg("msg","No disponible")}catch(e){msg("msg","Error: "+e.message)}}
+async function track(v){if(adm)return;let g;try{g=JSON.parse(sessionStorage.geo)}catch(e){}
+if(!g){try{const x=await(await fetch("https://ipapi.co/json/")).json();g={c:x.country_name||"?",ci:x.city||""}}catch(e){g={c:"?",ci:""}}try{sessionStorage.geo=JSON.stringify(g)}catch(e){}}
+sb.from("visits").insert({vid,country:g.c,city:g.ci,page:location.hash||"#home",ref:(document.referrer||"").slice(0,200)}).then(()=>{},()=>{})}
+const ch=sb.channel("site",{config:{presence:{key:vid}}});
+ch.on("presence",{event:"sync"},()=>{online=Object.keys(ch.presenceState()).length;msg("onl",online)}).subscribe(s=>{if(s=="SUBSCRIBED")ch.track({t:Date.now()})});
+function tab(n){["apps","look","stats"].forEach(x=>$("p-"+x).classList.toggle("hide",x!=n));if(n=="apps")alist();if(n=="stats")stats()}
+function alist(){const l=$("alist");l.replaceChildren();A.forEach(a=>l.append(el("div",{class:"row"},el("span",{},(a.icon||"📱")+" "+a.name+" · "+a.price+"$"+(a.has_file?" ✅":" (sin APK)")),el("span",{},el("button",{class:"b sm",onclick:()=>editApp(a)},"Editar"),el("button",{class:"b sm g",onclick:()=>delApp(a)},"Borrar")))))}
+function editApp(a){eid=a.id;$("ap_name").value=a.name;$("ap_icon").value=a.icon||"";$("ap_desc").value=a.descr||"";$("ap_ver").value=a.version;$("ap_price").value=a.price;msg("am2","Editando: "+a.name+" (sube APK solo si quieres reemplazarla)");scrollTo(0,0)}
+async function delApp(a){if(!confirm("¿Borrar "+a.name+"?"))return;await sb.from("apps").delete().eq("id",a.id);sb.storage.from("apk").remove([a.id+".apk"]);await loadApps();alist()}
+async function saveApp(){const d={name:$("ap_name").value.trim(),icon:$("ap_icon").value.trim()||"📱",descr:$("ap_desc").value.trim(),version:$("ap_ver").value.trim()||"1.0",price:Number($("ap_price").value)};
+if(!d.name||!(d.price>0))return msg("am2","Pon nombre y un precio válido");let id=eid;
+if(id){const{error}=await sb.from("apps").update(d).eq("id",id);if(error)return msg("am2",error.message)}else{const{data,error}=await sb.from("apps").insert(d).select().single();if(error)return msg("am2",error.message);id=data.id}
+const f=$("ap_file").files[0];if(f){msg("am2","Subiendo APK, espera...");const{error}=await sb.storage.from("apk").upload(id+".apk",f,{upsert:true,contentType:"application/vnd.android.package-archive"});if(error)return msg("am2","Error APK: "+error.message);await sb.from("apps").update({has_file:true}).eq("id",id)}
+eid=null;["ap_name","ap_icon","ap_desc","ap_ver","ap_price","ap_file"].forEach(i=>$(i).value="");msg("am2","✅ Guardado");await loadApps();alist()}
+async function saveLook(){const d={theme:$("l_theme").value,title:$("l_title").value.trim(),head:$("l_head").value.trim(),desc:$("l_desc").value.trim(),wallet:$("l_wallet").value.trim(),color:$("l_color").value.trim()};
+const{error}=await sb.from("settings").upsert({id:1,data:d});msg("am3",error?error.message:"✅ Guardado");await cfg()}
+async function stats(){const st=$("st");st.textContent="Cargando...";const since=new Date(Date.now()-30*864e5).toISOString();
+const{data:v}=await sb.from("visits").select("vid,country,created_at").gte("created_at",since).order("created_at",{ascending:false}).limit(1000);const vs=v||[];
+const days={},cc={};vs.forEach(x=>{(days[x.vid]=days[x.vid]||new Set()).add(x.created_at.slice(0,10));cc[x.country]=(cc[x.country]||0)+1});
+const ids=Object.keys(days),ret=ids.filter(i=>days[i].size>1).length;
+const u=await sb.from("profiles").select("id",{count:"exact",head:true}),s=await sb.from("orders").select("id",{count:"exact",head:true}).eq("status","paid");
+st.replaceChildren(el("p",{},"🟢 Conectados ahora: ",el("b",{id:"onl"},String(online))),el("p",{},"👁 Visitas (últimas 1000, 30 días): "+vs.length),el("p",{},"👤 Visitantes únicos: "+ids.length),el("p",{},"🔁 Que han vuelto (otro día): "+ret),el("p",{},"📝 Usuarios registrados: "+(u.count||0)),el("p",{},"💰 Compras pagadas: "+(s.count||0)),el("b",{},"🌍 Por país:"),
+...Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n])=>el("div",{class:"row"},el("span",{},k),el("b",{},String(n)))))}
+sb.auth.onAuthStateChange((_,s)=>{if(!ready)return;setTimeout(async()=>{await ui(s);route()},0)});
+addEventListener("hashchange",route);
+(async()=>{await cfg();await loadApps();const{data}=await sb.auth.getSession();await ui(data.session);ready=true;route()})();
 </script></body></html>
