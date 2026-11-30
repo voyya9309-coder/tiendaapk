@@ -160,9 +160,17 @@ const u=URL.createObjectURL(new Blob([blob],{type:"application/vnd.android.packa
 if(!adm){await call("done",a.id);owned.delete(a.id)}showApp(a.id);msg("msg",t("dled"))}catch(e){msg("msg","Error: "+e.message)}}
 async function waPay(a){if(!await manual(a,"whatsapp"))return;
 const n=(S.wa||"5355483286").replace(/\D/g,""),x=encodeURIComponent("Hola, quiero comprar "+a.name+" ("+a.price+" USDT). Usuario: "+uname);msg("msg",t("sent"));location.href="https://wa.me/"+n+"?text="+x}
-async function track(v){if(adm)return;try{const k="v"+(location.hash||"#home");if(sessionStorage[k])return;sessionStorage[k]=1}catch(e){}let g;try{g=JSON.parse(sessionStorage.geo)}catch(e){}
-if(!g){try{const x=await(await fetch("https://ipapi.co/json/")).json();g={c:x.country_name||"?",ci:x.city||""}}catch(e){g={c:"?",ci:""}}try{sessionStorage.geo=JSON.stringify(g)}catch(e){}}
-sb.from("visits").insert({vid,country:g.c,city:g.ci,page:location.hash||"#home",ref:(document.referrer||"").slice(0,200)}).then(()=>{},()=>{})}
+let sid;try{sid=sessionStorage.sid||(sessionStorage.sid=crypto.randomUUID())}catch(e){sid=String(Math.random())}
+let act=0,lt=Date.now(),vis=!document.hidden,pgs=0,geo=null;
+function tick(){const n=Date.now();if(vis)act+=(n-lt)/1000;lt=n}
+function dev(){const u=navigator.userAgent,o=/Android/.test(u)?"Android":/iPhone|iPad/.test(u)?"iOS":/Windows/.test(u)?"Windows":/Mac/.test(u)?"Mac":/Linux/.test(u)?"Linux":"?",b=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Chrome\//.test(u)?"Chrome":/Firefox\//.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"?";return o+" · "+b}
+async function ping(){if(adm||!ready)return;tick();if(!geo){try{geo=JSON.parse(sessionStorage.geo)}catch(e){}}
+if(!geo){try{const x=await(await fetch("https://ipapi.co/json/")).json();geo={c:x.country_name||"?",ci:x.city||""}}catch(e){geo={c:"?",ci:""}}try{sessionStorage.geo=JSON.stringify(geo)}catch(e){}}
+try{fetch(SBU+"/functions/v1/verify",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:SBK,Authorization:"Bearer "+SBK},body:JSON.stringify({action:"ping",sid,vid,page:location.hash||"#home",ref:(document.referrer||"").slice(0,200),secs:Math.round(act),country:geo.c,city:geo.ci,device:dev(),lang:L,pages:pgs})}).catch(()=>{})}catch(e){}}
+function track(v){if(adm)return;pgs++;ping()}
+document.addEventListener("visibilitychange",()=>{tick();vis=!document.hidden;if(document.hidden)ping()});
+addEventListener("pagehide",()=>ping());
+setInterval(()=>{if(vis)ping()},15000);
 const ch=sb.channel("site",{config:{presence:{key:vid}}});
 ch.on("presence",{event:"sync"},()=>{online=Object.keys(ch.presenceState()).length;msg("onl",online)}).subscribe(s=>{if(s=="SUBSCRIBED")ch.track({t:Date.now()})});
 function tab(n){["apps","cats","meth","pays","users","files","look","stats"].forEach(x=>$("p-"+x).classList.toggle("hide",x!=n));({apps:()=>{fillCat();alist()},cats:clist,meth:mlist,pays,users,files,stats})[n]?.()}
@@ -207,15 +215,16 @@ await loadApps();files()}
 async function saveLook(){const d={};LK.forEach(k=>d[k]=$("l_"+k).value.trim());d.reset=S.reset||"";const{error}=await sb.from("settings").upsert({id:1,data:d});msg("am3",error?error.message:"✅ Guardado");await cfg()}
 async function resetStats(){if(!confirm("¿Reiniciar estadísticas? No se borra nada: solo se empieza a contar desde ahora."))return;S.reset=new Date().toISOString();await sb.from("settings").upsert({id:1,data:{...S}});stats()}
 async function stats(){const st=$("st");st.textContent="...";const s30=new Date(Date.now()-30*864e5),rs=S.reset?new Date(S.reset):new Date(0),since=(rs>s30?rs:s30).toISOString();
-const{data:v}=await sb.from("visits").select("vid,created_at").gte("created_at",since).order("created_at",{ascending:false}).limit(1000);const vs=v||[],days={};vs.forEach(x=>{(days[x.vid]=days[x.vid]||new Set()).add(x.created_at.slice(0,10))});
-const ids=Object.keys(days),ret=ids.filter(i=>days[i].size>1).length;
+const{data:v}=await sb.from("sessions").select("*").gte("created_at",since).order("created_at",{ascending:false}).limit(1000);const vs=v||[],days={};vs.forEach(x=>{(days[x.vid]=days[x.vid]||new Set()).add(x.created_at.slice(0,10))});
+const uniq=Object.keys(days).length,ret=Object.values(days).filter(d=>d.size>1).length,avg=vs.length?Math.round(vs.reduce((s,x)=>s+x.secs,0)/vs.length):0,fm=s=>s<60?s+" s":Math.floor(s/60)+" min "+(s%60)+" s";
 const{data:pr}=await sb.from("profiles").select("country"),pc={};(pr||[]).forEach(x=>{const k=x.country||"—";pc[k]=(pc[k]||0)+1});
 const{data:o}=await sb.from("orders").select("amount,app_id,created_at").in("status",["paid","done"]);const os=(o||[]).filter(x=>new Date(x.created_at)>rs);
 const g=os.reduce((s,x)=>s+Number(x.amount),0),g30=os.filter(x=>new Date(x.created_at)>s30).reduce((s,x)=>s+Number(x.amount),0),fee=Number(S.fee)||0,top={};os.forEach(x=>top[x.app_id]=(top[x.app_id]||0)+1);
 const nm=id=>(A.find(a=>a.id==id)||{}).name||"?",f2=n=>n.toFixed(2);
 st.replaceChildren(...(S.reset?[el("p",{class:"m"},"Contando desde: "+new Date(S.reset).toLocaleString())]:[]),el("p",{},"💰 Ventas: "+os.length),el("p",{},"💵 Ganancia bruta: "+f2(g)+" USDT"),el("p",{},"🧾 Neta (-"+fee+"%): "+f2(g*(1-fee/100))+" USDT"),el("p",{},"📅 Últimos 30 días: "+f2(g30)+" USDT"),el("b",{},"🏆 Más vendidas:"),...Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>el("div",{class:"row"},el("span",{},nm(k)),el("b",{},String(n)))),
-el("hr"),el("p",{},"🟢 Conectados ahora: ",el("b",{id:"onl"},String(online))),el("p",{},"👁 Visitas: "+vs.length),el("p",{},"👤 Visitantes únicos: "+ids.length),el("p",{},"🔁 Han vuelto (otro día): "+ret),el("p",{},"📝 Registrados: "+(pr||[]).length),el("b",{},"🌍 Registrados por país:"),
-...Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>el("div",{class:"row"},el("span",{},k),el("b",{},String(n)))))}
+el("hr"),el("p",{},"🟢 Conectados ahora: ",el("b",{id:"onl"},String(online))),el("p",{},"👁 Visitas: "+vs.length),el("p",{},"👤 Visitantes únicos: "+uniq),el("p",{},"🔁 Han vuelto (otro día): "+ret),el("p",{},"⏱ Estancia media: "+fm(avg)),el("p",{},"📝 Registrados: "+(pr||[]).length),el("b",{},"🌍 Registrados por país:"),
+...Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>el("div",{class:"row"},el("span",{},k),el("b",{},String(n)))),
+el("hr"),el("b",{},"🕒 Últimas visitas:"),...vs.slice(0,15).map(x=>el("div",{class:"row"},el("span",{},(Date.now()-new Date(x.last_seen)<45000?"🟢 ":"")+new Date(x.created_at).toLocaleString()+" · "+(x.city?x.city+", ":"")+x.country+" · "+x.device),el("b",{},fm(x.secs)+" · "+x.pages+" pág."))))}
 sb.auth.onAuthStateChange((_,s)=>{const u=s?.user?.id||null;if(!ready||busy||u===luid)return;luid=u;setTimeout(async()=>{await ui(s);route()},0)});
 addEventListener("hashchange",()=>route(1));
 (async()=>{$("lg").value=L;mk();try{const R0=JSON.parse(localStorage.rem||"null");if(R0){$("un").value=R0.u;$("ph").value=R0.ph;$("rem").checked=true;cur=C.find(c=>c.i==R0.i)||cur}}catch(e){}cbt();mode(false);tr();await cfg();await loadApps();const{data}=await sb.auth.getSession();luid=data.session?.user?.id||null;await ui(data.session);ready=true;route(1)})();
